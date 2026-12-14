@@ -1,0 +1,54 @@
+# Who reviews what. GitHub asks these people automatically when a pull request
+# changes their files (see "Team & ownership" in README.md).
+# The LAST matching line wins, so general rules come first and specific ones after.
+# Each area lists its owner plus the team lead (@Happytyagi1), so a change can
+# always be approved by someone other than its author.
+
+# Default: anything not listed below
+*                                   @Happytyagi1
+
+# Machine learning, database & Google Cloud — Happy Tyagi
+/ml/                                @Happytyagi1
+/backend/model/                     @Happytyagi1
+/backend/src/ml/                    @Happytyagi1
+/backend/src/models/                @Happytyagi1 @Nate-Neal
+/deploy/                            @Happytyagi1 @donald803
+/backend/.env.example               @Happytyagi1
+
+# Frontend — Elijah Atta-Konadu
+/frontend/                          @joagBov @Happytyagi1
+/frontend/tests/                    @joagBov @Happytyagi1
+
+# Backend — Nathanael Agnintedem Tsayem
+/backend/src/routes/                @Nate-Neal @Happytyagi1
+/backend/src/middleware/            @Nate-Neal @Happytyagi1
+/backend/src/services/              @Nate-Neal @Happytyagi1
+/backend/src/app.js                 @Nate-Neal @Happytyagi1
+/backend/src/server.js              @Nate-Neal @Happytyagi1
+/backend/src/config.js              @Nate-Neal @Happytyagi1
+/backend/test/                      @Nate-Neal @Happytyagi1
+/backend/vitest.config.js           @Nate-Neal @Happytyagi1
+
+# Integration & deployment — Donald Attu
+# (api.js is the contract between frontend and backend, so both of those owners see it too)
+/frontend/src/api.js                @donald803 @joagBov @Nate-Neal @Happytyagi1
+/frontend/vite.config.js            @donald803 @joagBov @Happytyagi1
+/cloudbuild.yaml                    @donald803 @Happytyagi1
+/Dockerfile                         @donald803 @Happytyagi1
+/.dockerignore                      @donald803 @Happytyagi1
+/.gcloudignore                      @donald803 @Happytyagi1
+/.gitignore                         @donald803 @Happytyagi1
+/.gitattributes                     @donald803 @Happytyagi1
+/backend/scripts/                   @donald803 @Happytyagi1
+/backend/firebase.json              @donald803 @Happytyagi1
+/backend/package.json               @donald803 @Nate-Neal @Happytyagi1
+/backend/package-lock.json          @donald803 @Nate-Neal @Happytyagi1
+/frontend/package.json              @donald803 @joagBov @Happytyagi1
+/frontend/package-lock.json         @donald803 @joagBov @Happytyagi1
+
+# This file and the README: the whole team is affected
+/.github/                           @Happytyagi1
+/README.md                          @Happytyagi1 @donald803 @joagBov @Nate-Neal
+
+# Specific exceptions (must stay last so they win over the folder rules above)
+/backend/test/recommender.test.js   @Happytyagi1 @Nate-Neal
