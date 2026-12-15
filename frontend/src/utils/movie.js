@@ -1,5 +1,5 @@
+// Display labels, hints, and glyphs used across the onboarding quiz and home filters.
 export const MOOD_INFO = {
-  // Plain typographic glyphs (no emoji-presentation characters, so they print in our ink).
   'feel-good': { label: 'Feel-good', hint: 'Warm, uplifting, easy', glyph: '✳' },
   thrilling: { label: 'Thrilling', hint: 'Edge-of-your-seat', glyph: '↯' },
   'mind-bending': { label: 'Mind-bending', hint: 'Twists & big ideas', glyph: '◎' },
@@ -30,20 +30,17 @@ export const AUDIENCE_INFO = {
   family: { label: 'With family & kids' },
 };
 
-/**
- * Screen-print poster palette: [paper colour, ink colour, second (offset) ink].
- * Limited inks, like a two-colour silkscreen run.
- */
-// [paper, title ink, motif ink, how the motif prints over the paper]
+// Deterministic two-colour screen-print palettes for fallback posters when TMDB artwork is missing.
 const INKS = [
-  ['#e0341b', '#fff3df', '#16130f', 'multiply'], // red paper, black motif
-  ['#e9b23c', '#16130f', '#e0341b', 'multiply'], // mustard paper, red motif
-  ['#1d4b5a', '#f1e8d6', '#e9b23c', 'normal'], // teal paper, mustard motif
-  ['#16130f', '#f1e8d6', '#e0341b', 'normal'], // black paper, red motif
-  ['#e6dac2', '#16130f', '#1d4b5a', 'multiply'], // bone paper, teal motif
-  ['#2d5a3d', '#f1e8d6', '#e0341b', 'normal'], // bottle-green paper, red motif
+  ['#e0341b', '#fff3df', '#16130f', 'multiply'],
+  ['#e9b23c', '#16130f', '#e0341b', 'multiply'],
+  ['#1d4b5a', '#f1e8d6', '#e9b23c', 'normal'],
+  ['#16130f', '#f1e8d6', '#e0341b', 'normal'],
+  ['#e6dac2', '#16130f', '#1d4b5a', 'multiply'],
+  ['#2d5a3d', '#f1e8d6', '#e0341b', 'normal'],
 ];
-/** murmur3 fmix32 avalanche: neighbouring ids land on unrelated inks and motifs. */
+
+// Murmur3 hash so neighbouring movie IDs get distinct colours and geometric shapes.
 function hash(n) {
   let h = Number(n) | 0;
   h ^= h >>> 16;
@@ -64,14 +61,3 @@ export const posterGradient = (id) => posterInks(id).bg;
 export const stars = (rating) => (Math.round(rating * 10) / 10).toFixed(1);
 export const formatRuntime = (m) => (m ? `${Math.floor(m / 60)}h ${m % 60}m` : null);
 export const pad2 = (n) => String(n).padStart(2, '0');
-
-export function passwordStrength(pw = '') {
-  let s = 0;
-  if (pw.length >= 8) s++;
-  if (pw.length >= 12) s++;
-  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
-  if (/\d/.test(pw)) s++;
-  if (/[^A-Za-z0-9]/.test(pw)) s++;
-  const level = Math.min(4, s);
-  return { level, label: ['Too weak', 'Weak', 'Okay', 'Good', 'Strong'][level] };
-}

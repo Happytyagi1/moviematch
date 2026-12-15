@@ -32,7 +32,7 @@ const { firebaseAuth } = await import('../src/firebase.js');
 const { useAuth } = await import('../src/stores/auth.js');
 const { useUi } = await import('../src/stores/ui.js');
 const { createAppRouter } = await import('../src/router.js');
-const { passwordStrength, posterGradient } = await import('../src/utils/movie.js');
+const { posterGradient } = await import('../src/utils/movie.js');
 const AuthView = (await import('../src/views/AuthView.vue')).default;
 const MovieCard = (await import('../src/components/MovieCard.vue')).default;
 const OnboardingView = (await import('../src/views/OnboardingView.vue')).default;
@@ -52,11 +52,6 @@ beforeEach(() => {
 });
 
 describe('utils', () => {
-  it('rates password strength', () => {
-    expect(passwordStrength('abc').level).toBe(0);
-    expect(passwordStrength('abcdefg1').level).toBe(2);
-    expect(passwordStrength('Abcdefgh12!x').label).toBe('Strong');
-  });
   it('poster gradients are deterministic per movie', () => {
     expect(posterGradient(42)).toBe(posterGradient(42));
     expect(posterGradient(42)).not.toBe(posterGradient(43));
