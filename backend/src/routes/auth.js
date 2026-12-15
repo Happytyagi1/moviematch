@@ -1,3 +1,4 @@
+// Maintainer: Donald Attu (backend)
 /**
  * Sign-in is Google-only (config.firebase.allowedProviders), through Google Identity Platform
  * (Firebase Authentication). MovieMatch never handles passwords; Google does the sign-in,

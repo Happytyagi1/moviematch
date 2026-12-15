@@ -1,3 +1,4 @@
+// Maintainer: Donald Attu (backend)
 /**
  * Optional TMDB enrichment (posters, overview, runtime).
  * Without TMDB_API_KEY the API still works — the UI renders designed

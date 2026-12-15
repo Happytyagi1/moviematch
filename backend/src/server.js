@@ -1,3 +1,4 @@
+// Maintainer: Donald Attu (backend)
 import mongoose from 'mongoose';
 import { assertProductionConfig, config } from './config.js';
 import { createApp } from './app.js';
