@@ -9,6 +9,7 @@ const friendly = (e) => {
   throw err;
 };
 
+// Pinia store for the signed-in user, Google OAuth login, and session lifecycle.
 export const useAuth = defineStore('auth', {
   state: () => ({ user: null, ready: false }),
   getters: {
@@ -16,6 +17,7 @@ export const useAuth = defineStore('auth', {
     firstName: (s) => s.user?.name?.split(' ')[0] || '',
   },
   actions: {
+    // Runs once on app boot (via router.beforeEach) to check if an HttpOnly session cookie exists.
     async init() {
       if (this.ready) return;
       try {
@@ -27,22 +29,18 @@ export const useAuth = defineStore('auth', {
       }
     },
 
-    /**
-     * Sign in (or sign up: a first sign-in creates the account) with Google, through
-     * Google Identity Platform. The resulting ID token is swapped for our HttpOnly
-     * session cookie, then the browser SDK forgets it.
-     */
+    // Google popup sign-in: swaps the short-lived ID token for an HttpOnly cookie, then signs out of Firebase in memory.
     async loginWithGoogle({ remember = false } = {}) {
       try {
         const { auth, fb } = await firebaseAuth();
         const provider = new fb.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' }); // let people pick which Google account
+        provider.setCustomParameters({ prompt: 'select_account' });
         const cred = await fb.signInWithPopup(auth, provider);
         try {
           const idToken = await cred.user.getIdToken();
           this.user = (await Auth.session(idToken, remember)).user;
         } finally {
-          await fb.signOut(auth).catch(() => {}); // the HttpOnly cookie is now the only credential
+          await fb.signOut(auth).catch(() => {});
         }
       } catch (e) {
         friendly(e);

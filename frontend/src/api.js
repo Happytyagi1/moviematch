@@ -1,9 +1,7 @@
 /**
- * Tiny fetch wrapper: JSON in/out, cookie-based session, consistent errors.
- *
- * The session is an HttpOnly cookie issued after signing in with Google Identity
- * Platform, so this code never sees a token. A 401 means the session ended (expired,
- * signed out everywhere, or account deleted) and sends the user back to sign in.
+ * Central fetch wrapper for all /api/* requests.
+ * Sends the HttpOnly mm_session cookie automatically (credentials: 'same-origin'),
+ * supports AbortSignal cancellation, and normalizes HTTP/network errors into ApiError.
  */
 export class ApiError extends Error {
   constructor(status, message, details, code) {
@@ -48,10 +46,9 @@ const qs = (o) => {
   return s ? `?${s}` : '';
 };
 
+// Auth endpoints (Google token exchange, session check, logout, account deletion).
 export const Auth = {
-  /** Public Identity Platform web config + whether the emulator is in use. */
   config: () => api('/auth/config'),
-  /** Exchange a fresh Identity Platform ID token for our HttpOnly session cookie. */
   session: (idToken, remember = false, name) => api('/auth/session', { method: 'POST', body: { idToken, remember, ...(name ? { name } : {}) } }),
   me: () => api('/auth/me'),
   logout: () => api('/auth/logout', { method: 'POST' }),
@@ -59,10 +56,10 @@ export const Auth = {
   deleteAccount: () => api('/auth/me', { method: 'DELETE' }),
 };
 
+// Movie catalog, onboarding quiz, recommendations, TMDB trailers/providers, and user library.
 export const Movies = {
   options: () => api('/onboarding/options'),
   previews: () => api('/onboarding/previews'),
-  // `v` busts browser caches when the showcase list changes (the server ignores it).
   showcase: () => api('/showcase?v=2'),
   seeds: (genres = [], { limit, offset } = {}) => api(`/onboarding/seeds${qs({ genres: genres.join(','), limit, offset })}`),
   savePreferences: (prefs) => api('/preferences', { method: 'PUT', body: prefs }),
@@ -70,7 +67,7 @@ export const Movies = {
   recommendations: (params, signal) => api(`/recommendations${qs(params)}`, { signal }),
   search: (q, signal, limit) => api(`/movies/search${qs({ q, limit })}`, { signal }),
   details: (id) => api(`/movies/${id}`),
-  browse: () => api('/browse'), // public rows for the landing page (no sign-in needed)
+  browse: () => api('/browse'),
   trailer: (id, signal) => api(`/movies/${id}/trailer`, { signal }),
   providers: (id, region, signal) => api(`/movies/${id}/providers${qs({ region })}`, { signal }),
   interact: (id, patch) => api(`/interactions/${id}`, { method: 'PUT', body: patch }),

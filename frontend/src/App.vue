@@ -14,24 +14,24 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuth();
 const ui = useUi();
+// Decide which header/footer chrome to display based on login state and route metadata.
 const showHeader = computed(() => auth.isAuthed && ((route.meta.auth && !route.meta.onboarding) || route.meta.browse));
 const showGuestHeader = computed(() => !auth.isAuthed && !!route.meta.browse);
-// Credits + privacy link on every page except the full-screen quiz.
 const showFooter = computed(() => !!route.name && !route.meta.onboarding);
 
-// Load the user's watchlist/likes once per session so every card shows the right state.
+// Sync the user's watchlist/likes and replay any action clicked as a guest right after sign-in.
 watch(
   () => auth.user?.id,
   async (id) => {
     if (id) {
       await ui.loadState();
-      await ui.applyPendingAction(); // a like/save they tried as a guest
+      await ui.applyPendingAction();
     } else ui.interactions = {};
   },
   { immediate: true },
 );
 
-// A guest pressed like / watchlist / watched: ask them to sign up (or sign in), with a reason.
+// Redirect guests to /signup with film context when they click Watchlist, Like, or Dislike.
 watch(
   () => ui.signInPrompt,
   (p) => {

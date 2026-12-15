@@ -15,16 +15,15 @@ const PENDING_MESSAGES = {
 };
 const intentOf = (patch) => (patch.inWatchlist ? 'watchlist' : patch.reaction === 'like' ? 'like' : patch.reaction === 'dislike' ? 'dislike' : 'watched');
 
-/** Toasts, the movie-details modal and the user's per-movie state (optimistic). */
+// Pinia store for global UI state: toasts, movie modal, and optimistic like/watchlist states.
 export const useUi = defineStore('ui', {
   state: () => ({
     toasts: [],
     modalMovieId: null,
-    modalAutoplay: false, // open the details window with the trailer already playing
-    modalShowProviders: false, // open it with "Where to watch" already expanded
-    // Set when a guest tries to like/save a film; App.vue sends them to sign up.
-    signInPrompt: null, // { title, intent }
-    interactions: {}, // movieId -> { reaction, inWatchlist, watched }
+    modalAutoplay: false,
+    modalShowProviders: false,
+    signInPrompt: null,
+    interactions: {},
   }),
   actions: {
     toast(text, type = 'info', ms = 2800) {
