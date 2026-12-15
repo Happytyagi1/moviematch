@@ -19,3 +19,7 @@ ml/artifacts/
 # Downloaded Google Cloud credentials (contain secrets)
 google-cloud-information.txt
 client_secret*.json
+
+# Playwright
+playwright-report/
+test-results/

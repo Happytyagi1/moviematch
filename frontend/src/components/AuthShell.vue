@@ -128,7 +128,6 @@ onBeforeUnmount(() => clearInterval(timer));
         <div class="ticket-body"><slot /></div>
         <div class="ticket-stub" aria-hidden="true">
           <span>Admit one</span>
-          <span class="no">№ {{ String(new Date().getDate() * 37 + 1000) }}</span>
         </div>
       </div>
       <p class="legal label">Sessions protected by encrypted, HttpOnly tokens</p>
@@ -178,10 +177,9 @@ onBeforeUnmount(() => clearInterval(timer));
 /* perforated tear line + punched stub */
 .ticket-stub {
   position: relative; border-left: 2px dashed var(--ink); border-radius: 0 4px 4px 0; background: var(--mustard);
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 0;
   writing-mode: vertical-rl; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: 0.25em;
 }
-.ticket-stub .no { color: var(--red-deep); }
 .legal { margin-top: 26px; }
 .art {
   position: relative; overflow: hidden; display: grid; place-items: center; padding: 40px; border-left: 2px solid var(--ink);

@@ -26,25 +26,13 @@ export function firebaseAuth() {
 }
 
 const MESSAGES = {
-  'auth/invalid-credential': 'Incorrect email or password',
-  'auth/invalid-login-credentials': 'Incorrect email or password',
-  'auth/wrong-password': 'Incorrect email or password',
-  'auth/user-not-found': 'Incorrect email or password',
-  'auth/email-already-in-use': 'An account with this email already exists. Sign in instead?',
-  'auth/weak-password': 'Password is too weak. Use at least 8 characters with a letter and a number.',
-  'auth/password-does-not-meet-requirements': 'Password doesn’t meet the requirements. Use at least 8 characters with a letter and a number.',
-  'auth/invalid-email': 'Please enter a valid email',
-  'auth/missing-password': 'Please enter your password',
-  'auth/too-many-requests': 'Too many attempts. Wait a few minutes or reset your password.',
+  'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
   'auth/user-disabled': 'This account has been disabled.',
   'auth/popup-closed-by-user': 'Google sign-in was cancelled.',
   'auth/cancelled-popup-request': 'Google sign-in was cancelled.',
   'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',
-  'auth/account-exists-with-different-credential': 'This email already has a MovieMatch account. Sign in with your password first.',
   'auth/network-request-failed': 'Can’t reach the sign-in service — check your connection.',
-  'auth/operation-not-allowed': 'This sign-in method isn’t enabled for this project yet.',
-  'auth/expired-action-code': 'This reset link has expired. Please request a new one.',
-  'auth/invalid-action-code': 'This reset link is invalid or was already used. Please request a new one.',
+  'auth/operation-not-allowed': 'Google sign-in isn’t enabled for this project yet.',
   'auth/requires-recent-login': 'For your security, please sign in again first.',
   'auth/unauthorized-domain': 'This website isn’t authorised for sign-in yet (add it under Authorized domains in Identity Platform).',
 };

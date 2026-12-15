@@ -31,7 +31,9 @@ const state = computed(() => ui.stateOf(props.movie.id));
     </div>
 
     <div class="meta">
-      <h3 class="title" :title="movie.title">{{ movie.title }}</h3>
+      <h3 class="title" :title="movie.title">
+        <button type="button" class="title-btn" @click="ui.openMovie(movie.id)">{{ movie.title }}</button>
+      </h3>
       <p class="sub">{{ movie.year }} · ★ {{ stars(movie.rating) }} · {{ movie.genres?.[0] }}</p>
       <p v-if="showReason && movie.reason" class="reason">{{ movie.reason.text }}</p>
     </div>
@@ -67,6 +69,8 @@ const state = computed(() => ui.stateOf(props.movie.id));
 .icon-btn.sm { width: 36px; height: 36px; }
 .meta { padding: 14px 2px 0; }
 .title { font: 800 19px/1 var(--display); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-btn { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; text-transform: inherit; white-space: inherit; overflow: hidden; text-overflow: ellipsis; }
+.title-btn:hover { color: var(--red); }
 .sub { margin-top: 5px; font: 400 12px/1.2 var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reason { margin-top: 7px; font: italic 400 14px/1.3 var(--serif); color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .reason::before { content: '— '; color: var(--red); }
