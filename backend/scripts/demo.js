@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const children = [];
+const children = [] ;
 
 const mongod = await MongoMemoryServer.create();
 process.env.MONGODB_URI = mongod.getUri('moviematch');
