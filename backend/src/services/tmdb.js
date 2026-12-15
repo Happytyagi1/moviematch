@@ -30,18 +30,28 @@ function shape(doc) {
 }
 
 /** GET a TMDB v3 path. Accepts either credential: a v3 "API Key" (query param) or a v4 "API Read Access Token" (a JWT, sent as Bearer). */
-async function tmdbGet(path) {
+async function tmdbGetWithStatus(path) {
   const key = config.tmdbApiKey;
   const isToken = key.startsWith('eyJ');
   const url = `https://api.themoviedb.org/3${path}${isToken ? '' : `?api_key=${encodeURIComponent(key)}`}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(4000), headers: isToken ? { Authorization: `Bearer ${key}` } : {} });
-  return res.ok ? res.json() : null;
+  if (res.ok) return { status: res.status, data: await res.json() };
+  return { status: res.status, data: null };
+}
+
+async function tmdbGet(path) {
+  const { data } = await tmdbGetWithStatus(path);
+  return data;
 }
 
 async function fetchFromTmdb(movie) {
-  const j = await tmdbGet(`/movie/${movie.tmdbId}`);
-  if (!j) return { _id: movie.id, detailsFetched: true }; // cache misses too, so we don't hammer TMDB
-  return { _id: movie.id, detailsFetched: true, posterPath: j.poster_path, backdropPath: j.backdrop_path, overview: j.overview, runtime: j.runtime };
+  const { status, data: j } = await tmdbGetWithStatus(`/movie/${movie.tmdbId}`);
+  if (j) {
+    return { _id: movie.id, detailsFetched: true, posterPath: j.poster_path, backdropPath: j.backdrop_path, overview: j.overview, runtime: j.runtime };
+  }
+  // Only cache genuine 404 misses permanently; transient 429/5xx/timeouts should retry later.
+  if (status === 404) return { _id: movie.id, detailsFetched: true };
+  return null;
 }
 
 async function loadOne(movie) {
@@ -54,7 +64,9 @@ async function loadOne(movie) {
       // (records from before this flag existed are recognised by their posterPath).
       const haveDetails = doc && (doc.detailsFetched || doc.posterPath !== undefined);
       if (!haveDetails && config.tmdbApiKey && movie.tmdbId) {
-        doc = await fetchFromTmdb(movie);
+        const fetched = await fetchFromTmdb(movie);
+        if (!fetched) return shape(doc); // transient TMDB error: don't poison cache
+        doc = fetched;
         await MovieMeta.updateOne({ _id: movie.id }, { $set: doc }, { upsert: true });
       }
       const shaped = shape(doc);

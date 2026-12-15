@@ -21,20 +21,45 @@ export function appRoutes(rec) {
     legacyHeaders: false,
     message: { error: 'Too many requests, please slow down for a few minutes' },
   });
+  // Tighter cap on endpoints that trigger per-movie TMDB lookups (trailers & JustWatch providers).
+  const providerLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: config.isTest ? 10_000 : 120,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many requests, please slow down for a few minutes' },
+  });
+  // Cap authenticated mutation & recommendation bursts.
+  const authApiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: config.isTest ? 10_000 : 300,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Too many requests, please slow down for a few minutes' },
+  });
   /** Strip personal bits (match %, "because you liked…") for guest lists. */
   const forGuests = (movies) => movies.map(({ match, reason, ...m }) => m);
   const genreEnum = z.enum(rec.genres);
-  const movieIdList = z.array(z.number().int()).max(50).refine((ids) => ids.every((id) => rec.index.has(id)), 'Unknown movie');
+  const movieIdList = z
+    .array(z.number().int())
+    .max(50)
+    .transform((ids) => [...new Set(ids)])
+    .refine((ids) => ids.every((id) => rec.index.has(id)), 'Unknown movie');
 
-  const prefsSchema = z.object({
-    genres: z.array(genreEnum).min(1, 'Pick at least one genre').max(rec.genres.length),
-    avoidGenres: z.array(genreEnum).max(rec.genres.length).default([]),
-    favoriteMovies: movieIdList.min(3, 'Pick at least 3 movies you love'),
-    moods: z.array(z.enum(MOODS)).max(MOODS.length).default([]),
-    eras: z.array(z.enum(ERAS)).max(ERAS.length).default([]),
-    discovery: z.enum(DISCOVERY).default('balanced'),
-    audience: z.enum(AUDIENCE).default('solo'),
-  });
+  const prefsSchema = z
+    .object({
+      genres: z.array(genreEnum).min(1, 'Pick at least one genre').max(rec.genres.length),
+      avoidGenres: z.array(genreEnum).max(rec.genres.length).default([]),
+      favoriteMovies: movieIdList.refine((ids) => ids.length >= 3, 'Pick at least 3 distinct movies you love'),
+      moods: z.array(z.enum(MOODS)).max(MOODS.length).default([]),
+      eras: z.array(z.enum(ERAS)).max(ERAS.length).default([]),
+      discovery: z.enum(DISCOVERY).default('balanced'),
+      audience: z.enum(AUDIENCE).default('solo'),
+    })
+    .refine((p) => !p.genres.some((g) => p.avoidGenres.includes(g)), {
+      path: ['avoidGenres'],
+      message: 'A genre cannot be both loved and avoided',
+    });
 
   const recQuery = z.object({
     mood: z.enum(MOODS).optional(),
@@ -56,9 +81,9 @@ export function appRoutes(rec) {
   };
 
   /* ------------------------------------------------------------------ public */
-  r.get('/model', (_req, res) => res.set('Cache-Control', 'public, max-age=3600').json(rec.info()));
+  r.get('/model', publicLimiter, (_req, res) => res.set('Cache-Control', 'public, max-age=3600').json(rec.info()));
 
-  r.get('/onboarding/options', (_req, res) => {
+  r.get('/onboarding/options', publicLimiter, (_req, res) => {
     res.set('Cache-Control', 'public, max-age=3600').json({ genres: rec.genres.filter((g) => g !== 'IMAX'), moods: MOODS, eras: ERAS, discovery: DISCOVERY, audience: AUDIENCE });
   });
 
@@ -66,7 +91,7 @@ export function appRoutes(rec) {
   // films only (no user data), computed once and cached.
   const SHOWCASE_SIZE = 60;
   let showcasePromise;
-  r.get('/showcase', async (_req, res) => {
+  r.get('/showcase', publicLimiter, async (_req, res) => {
     showcasePromise ??= (async () => {
       // Spread across genres so the reel isn't all 90s dramas: round-robin over genre buckets.
       const buckets = ['Sci-Fi', 'Animation', 'Crime', 'Romance', 'Action', 'Comedy', 'Fantasy', 'Thriller', 'Drama', 'Adventure']
@@ -109,13 +134,13 @@ export function appRoutes(rec) {
     res.json({ movies: await enrich(rec.seeds({ genres, limit, offset })) });
   });
 
-  r.put('/preferences', requireAuth, validate(prefsSchema), async (req, res) => {
+  r.put('/preferences', authApiLimiter, requireAuth, validate(prefsSchema), async (req, res) => {
     const user = await User.findByIdAndUpdate(req.userId, { preferences: req.body, onboarded: true }, { returnDocument: 'after', runValidators: true });
     if (!user) throw new HttpError(401, 'Please sign in');
     res.json({ user: user.toPublic() });
   });
 
-  r.get('/recommendations', requireAuth, validate(recQuery, 'query'), async (req, res) => {
+  r.get('/recommendations', authApiLimiter, requireAuth, validate(recQuery, 'query'), async (req, res) => {
     const { user, interactions } = await loadUser(req);
     const { quality, ...q } = req.validQuery;
     const items = rec.recommend({ prefs: user.preferences, interactions, ...q, topRated: quality === 'top-rated', hiddenGems: quality === 'hidden-gems' });
@@ -123,7 +148,7 @@ export function appRoutes(rec) {
   });
 
   /** Home screen: several themed rows computed in one round-trip. */
-  r.get('/recommendations/home', requireAuth, async (req, res) => {
+  r.get('/recommendations/home', authApiLimiter, requireAuth, async (req, res) => {
     const { user, interactions } = await loadUser(req);
     const prefs = user.preferences || {};
     const top = rec.recommend({ prefs, interactions, limit: 20 });
@@ -195,14 +220,14 @@ export function appRoutes(rec) {
   });
 
   /** Just the trailer (cheap; cached per film): lets pages show a "Play trailer" button only when there is one. */
-  r.get('/movies/:id/trailer', publicLimiter, optionalAuth, async (req, res) => {
+  r.get('/movies/:id/trailer', providerLimiter, optionalAuth, async (req, res) => {
     const movie = rec.getMovie(req.params.id);
     if (!movie) throw new HttpError(404, 'Movie not found');
     res.json({ trailer: await trailerFor(movie) });
   });
 
   /** Where to watch (stream / rent / buy) in one country. Data: JustWatch, via TMDB. */
-  r.get('/movies/:id/providers', publicLimiter, optionalAuth, validate(z.object({ region: z.string().regex(/^[A-Za-z]{2}$/).optional() }), 'query'), async (req, res) => {
+  r.get('/movies/:id/providers', providerLimiter, optionalAuth, validate(z.object({ region: z.string().regex(/^[A-Za-z]{2}$/).optional() }), 'query'), async (req, res) => {
     const movie = rec.getMovie(req.params.id);
     if (!movie) throw new HttpError(404, 'Movie not found');
     const providers = await watchProviders(movie, req.validQuery.region?.toUpperCase());
@@ -226,7 +251,7 @@ export function appRoutes(rec) {
     .object({ reaction: z.enum(['like', 'dislike']).nullable().optional(), inWatchlist: z.boolean().optional(), watched: z.boolean().optional() })
     .refine((o) => Object.keys(o).length > 0, 'Nothing to update');
 
-  r.put('/interactions/:movieId', requireAuth, validate(interactionSchema), async (req, res) => {
+  r.put('/interactions/:movieId', authApiLimiter, requireAuth, validate(interactionSchema), async (req, res) => {
     const movieId = Number(req.params.movieId);
     if (!rec.index.has(movieId)) throw new HttpError(404, 'Movie not found');
     const doc = await Interaction.findOneAndUpdate(

@@ -119,9 +119,15 @@ export function authRoutes() {
   });
 
   r.delete('/me', requireAuth, async (req, res) => {
+    // Delete the identity first so a transient Firebase error doesn't leave an orphaned login after wiping MongoDB.
+    try {
+      await req.app.locals.firebase.deleteUser(req.firebaseUid);
+    } catch (e) {
+      if (e?.code !== 'auth/user-not-found') {
+        throw new HttpError(502, 'Could not complete account deletion — please try again');
+      }
+    }
     await Promise.all([User.deleteOne({ _id: req.userId }), Interaction.deleteMany({ user: req.userId })]);
-    // Also delete the identity, so the email can't sign straight back into an empty profile.
-    await req.app.locals.firebase.deleteUser(req.firebaseUid).catch((e) => console.warn('[firebase] deleteUser:', e.message));
     clearSession(res);
     res.status(204).end();
   });
