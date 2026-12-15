@@ -1,3 +1,4 @@
+// Maintainer: Donald Attu (backend)
 import { Router } from 'express';
 import { z } from 'zod';
 import { User, MOODS, ERAS, DISCOVERY, AUDIENCE } from '../models/User.js';

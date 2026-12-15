@@ -1,3 +1,4 @@
+// Maintainer: Donald Attu (backend)
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
