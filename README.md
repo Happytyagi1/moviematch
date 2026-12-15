@@ -45,7 +45,9 @@ Every 👍 or 👎 changes the next set of picks straight away, with no retraini
 13. [Deploy to Google Cloud](#-deploy-to-google-cloud)
 14. [Performance](#-performance)
 15. [Known limitations](#-known-limitations)
-16. [Credits](#-credits)
+16. [Team & ownership](#-team--ownership)
+17. [How we work](#-how-we-work)
+18. [Credits](#-credits)
 
 ---
 
@@ -465,8 +467,38 @@ flowchart LR
 
 ---
 
+## 👥 Team & ownership
+
+We are a team of three. Each person owns one area: they make most of the changes there and review everyone else's.
+
+| Member | Area | Owns these files |
+|---|---|---|
+| **Happy Tyagi** (team lead) | Machine learning, database, Google Cloud, integration & deployment | **ML:** `ml/` (training, notebook, tests), `backend/model/` (trained model files), `backend/src/ml/recommender.js` (scoring, reasons), `backend/test/recommender.test.js`<br/>**Database:** `backend/src/models/` (MongoDB schemas: User, Interaction, MovieMeta)<br/>**Google Cloud:** `deploy/setup-gcp.sh` (Cloud project, Identity Platform, secrets, IAM), `backend/.env.example`<br/>**Deployment:** `cloudbuild.yaml` (CI/CD), `Dockerfile`, `.dockerignore`, `.gcloudignore`<br/>**Integration:** `frontend/src/api.js` (the contract between frontend and backend), `backend/scripts/demo.js`, `backend/firebase.json`, `frontend/vite.config.js`, `.gitignore`, `.gitattributes`, `package.json` files |
+| **Elijah Atta-Konadu** | Frontend | `frontend/src/views/` (pages)<br/>`frontend/src/components/` (cards, film window, headers, search…)<br/>`frontend/src/stores/`, `frontend/src/styles/`, `frontend/src/utils/`<br/>`frontend/src/router.js`, `frontend/src/App.vue`, `frontend/src/main.js`, `frontend/index.html`, `frontend/public/`<br/>`frontend/src/firebase.js` (Google sign-in in the browser)<br/>`frontend/tests/` |
+| **Donald Attu** | Backend | `backend/src/routes/` (all API endpoints)<br/>`backend/src/middleware/` (auth, validation, errors)<br/>`backend/src/services/` (sessions, TMDB)<br/>`backend/src/app.js`, `backend/src/server.js`, `backend/src/config.js`<br/>`backend/test/` (except `recommender.test.js`), `backend/vitest.config.js` |
+
+Shared by everyone: `README.md`. Changes that cross areas (for example, a new endpoint plus the page that uses it) are reviewed by both owners.
+
+---
+
+## 🤝 How we work
+
+**Pushing to `main` deploys the live site**, so nobody pushes to `main` directly. Every change goes through a pull request:
+
+1. **Start from the latest code:** `git checkout main` then `git pull`.
+2. **Make a branch** named after your area and change: `git checkout -b frontend/mobile-menu` (or `backend/…`, `ml/…`, `deploy/…`).
+3. **Run it locally** with `cd backend && npm run demo`. It needs **no keys or passwords**: it uses a temporary database and a local sign-in emulator. Never commit a `.env` file.
+4. **Run the tests** for the parts you touched: `npm test` in `frontend/` and/or `backend/`, and `python -m pytest` in `ml/`.
+5. **Push your branch** (`git push -u origin frontend/mobile-menu`) and **open a pull request** on GitHub.
+6. **The area owner reviews it.** GitHub asks them automatically (see `.github/CODEOWNERS`). Fix any comments, then merge.
+7. **Merging deploys.** Cloud Build reruns all three test suites, and only updates the live site if they all pass.
+
+Secrets (database password, API keys) are never in the repository. Production secrets live in Google Cloud Secret Manager, which Happy manages; GitHub push protection blocks any commit that contains a key.
+
+---
+
 ## 🙏 Credits
 
 - Ratings data: **[MovieLens](https://grouplens.org/datasets/movielens/)** by GroupLens Research, University of Minnesota.
-- Posters, trailers and metadata: **[TMDB](https://www.themoviedb.org/)**. *This product uses the TMDB API but is not endorsed or certified by TMDB.*
+- Posters, trailers and metadata: **[TMDB](https://www.themoviedb.org/)**. *This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.*
 - Streaming availability: **[JustWatch](https://www.justwatch.com/)**.

@@ -1,0 +1,54 @@
+# Who reviews what. GitHub asks these people automatically when a pull request
+# changes their files (see "Team & ownership" in README.md).
+# The LAST matching line wins, so general rules come first and specific ones after.
+# Teammate areas also list the team lead (@Happytyagi1), so a change can always be
+# approved by someone other than its author. Happy's own areas list only Happy:
+# as repository admin he can merge his own changes, and he reviews anyone else's.
+
+# Default: anything not listed below
+*                                   @Happytyagi1
+
+# Machine learning, database, Google Cloud, deployment & integration — Happy Tyagi
+/ml/                                @Happytyagi1
+/backend/model/                     @Happytyagi1
+/backend/src/ml/                    @Happytyagi1
+/backend/src/models/                @Happytyagi1 @donald803
+/deploy/                            @Happytyagi1
+/backend/.env.example               @Happytyagi1
+/cloudbuild.yaml                    @Happytyagi1
+/Dockerfile                         @Happytyagi1
+/.dockerignore                      @Happytyagi1
+/.gcloudignore                      @Happytyagi1
+/.gitignore                         @Happytyagi1
+/.gitattributes                     @Happytyagi1
+/backend/scripts/                   @Happytyagi1
+/backend/firebase.json              @Happytyagi1
+
+# Frontend — Elijah Atta-Konadu
+/frontend/                          @joagBov @Happytyagi1
+/frontend/tests/                    @joagBov @Happytyagi1
+
+# Backend — Donald Attu
+/backend/src/routes/                @donald803 @Happytyagi1
+/backend/src/middleware/            @donald803 @Happytyagi1
+/backend/src/services/              @donald803 @Happytyagi1
+/backend/src/app.js                 @donald803 @Happytyagi1
+/backend/src/server.js              @donald803 @Happytyagi1
+/backend/src/config.js              @donald803 @Happytyagi1
+/backend/test/                      @donald803 @Happytyagi1
+/backend/vitest.config.js           @donald803 @Happytyagi1
+
+# Integration points (owned by Happy; the frontend and backend owners see changes too)
+/frontend/src/api.js                @Happytyagi1 @joagBov @donald803
+/frontend/vite.config.js            @Happytyagi1 @joagBov
+/backend/package.json               @Happytyagi1 @donald803
+/backend/package-lock.json          @Happytyagi1 @donald803
+/frontend/package.json              @Happytyagi1 @joagBov
+/frontend/package-lock.json         @Happytyagi1 @joagBov
+
+# This file and the README: the whole team is affected
+/.github/                           @Happytyagi1
+/README.md                          @Happytyagi1 @donald803 @joagBov
+
+# Specific exceptions (must stay last so they win over the folder rules above)
+/backend/test/recommender.test.js   @Happytyagi1 @donald803
