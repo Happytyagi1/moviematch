@@ -469,14 +469,13 @@ flowchart LR
 
 ## 👥 Team & ownership
 
-We are a team of four. Each person owns one area: they make most of the changes there and review everyone else's.
+We are a team of three. Each person owns one area: they make most of the changes there and review everyone else's.
 
 | Member | Area | Owns these files |
 |---|---|---|
-| **Happy Tyagi** | Machine learning, database, Google Cloud | `ml/` (training, notebook, tests)<br/>`backend/model/` (trained model files)<br/>`backend/src/ml/recommender.js` (scoring, reasons)<br/>`backend/src/models/` (MongoDB schemas: User, Interaction, MovieMeta)<br/>`backend/test/recommender.test.js`<br/>`deploy/setup-gcp.sh` (Cloud project, Identity Platform, secrets, IAM)<br/>`backend/.env.example` |
+| **Happy Tyagi** (team lead) | Machine learning, database, Google Cloud, integration & deployment | **ML:** `ml/` (training, notebook, tests), `backend/model/` (trained model files), `backend/src/ml/recommender.js` (scoring, reasons), `backend/test/recommender.test.js`<br/>**Database:** `backend/src/models/` (MongoDB schemas: User, Interaction, MovieMeta)<br/>**Google Cloud:** `deploy/setup-gcp.sh` (Cloud project, Identity Platform, secrets, IAM), `backend/.env.example`<br/>**Deployment:** `cloudbuild.yaml` (CI/CD), `Dockerfile`, `.dockerignore`, `.gcloudignore`<br/>**Integration:** `frontend/src/api.js` (the contract between frontend and backend), `backend/scripts/demo.js`, `backend/firebase.json`, `frontend/vite.config.js`, `.gitignore`, `.gitattributes`, `package.json` files |
 | **Elijah Atta-Konadu** | Frontend | `frontend/src/views/` (pages)<br/>`frontend/src/components/` (cards, film window, headers, search…)<br/>`frontend/src/stores/`, `frontend/src/styles/`, `frontend/src/utils/`<br/>`frontend/src/router.js`, `frontend/src/App.vue`, `frontend/src/main.js`, `frontend/index.html`, `frontend/public/`<br/>`frontend/src/firebase.js` (Google sign-in in the browser)<br/>`frontend/tests/` |
-| **Nathanael Agnintedem Tsayem** | Backend | `backend/src/routes/` (all API endpoints)<br/>`backend/src/middleware/` (auth, validation, errors)<br/>`backend/src/services/` (sessions, TMDB)<br/>`backend/src/app.js`, `backend/src/server.js`, `backend/src/config.js`<br/>`backend/test/` (except `recommender.test.js`), `backend/vitest.config.js` |
-| **Donald Attu** | Integration & deployment | `frontend/src/api.js` (the contract between frontend and backend)<br/>`cloudbuild.yaml` (CI/CD), `Dockerfile`, `.dockerignore`, `.gcloudignore`<br/>`backend/scripts/demo.js`, `backend/firebase.json`, `frontend/vite.config.js`<br/>`.gitignore`, `.gitattributes`, `package.json` files |
+| **Donald Attu** | Backend | `backend/src/routes/` (all API endpoints)<br/>`backend/src/middleware/` (auth, validation, errors)<br/>`backend/src/services/` (sessions, TMDB)<br/>`backend/src/app.js`, `backend/src/server.js`, `backend/src/config.js`<br/>`backend/test/` (except `recommender.test.js`), `backend/vitest.config.js` |
 
 Shared by everyone: `README.md`. Changes that cross areas (for example, a new endpoint plus the page that uses it) are reviewed by both owners.
 
