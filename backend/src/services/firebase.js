@@ -1,3 +1,4 @@
+// Maintainer: Donald Attu (backend)
 /**
  * Google Identity Platform (Firebase Authentication) on the server.
  *

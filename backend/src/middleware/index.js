@@ -1,3 +1,4 @@
+// Maintainer: Donald Attu (backend)
 import { ZodError } from 'zod';
 import { config } from '../config.js';
 import { User } from '../models/User.js';
