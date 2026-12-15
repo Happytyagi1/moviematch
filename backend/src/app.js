@@ -14,7 +14,7 @@ import { errorHandler, notFound, sameOriginOnly } from './middleware/index.js';
 export function createApp({ recommender, firebase }) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // Cloud Run sits behind Google's front end
+  app.set('trust proxy', 1); // Cloud Run sits behind Google's front-end
   app.locals.firebase = firebase; // Identity Platform verifier (a fake in tests)
 
   // The Firebase JS SDK talks to Identity Platform directly and uses a popup + iframe
