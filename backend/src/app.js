@@ -10,6 +10,7 @@ import mongoose from 'mongoose';
 import { config } from './config.js';
 import { authRoutes } from './routes/auth.js';
 import { appRoutes } from './routes/app-routes.js';
+import { commentRoutes } from './routes/comments.js';
 import { errorHandler, notFound, sameOriginOnly } from './middleware/index.js';
 
 export function createApp({ recommender, firebase }) {
@@ -55,6 +56,7 @@ export function createApp({ recommender, firebase }) {
   });
   app.use('/api/auth', authRoutes());
   app.use('/api', appRoutes(recommender));
+  app.use('/api', commentRoutes(recommender));
   app.use('/api', notFound);
 
   // Serve the built Vue SPA (single container deployment).

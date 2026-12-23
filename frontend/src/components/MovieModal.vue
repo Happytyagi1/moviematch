@@ -6,6 +6,7 @@ import MoviePoster from './MoviePoster.vue';
 import MovieCard from './MovieCard.vue';
 import Icon from './Icon.vue';
 import WhereToWatch from './WhereToWatch.vue';
+import CommentsSection from './CommentsSection.vue';
 import { formatRuntime, posterGradient, stars } from '../utils/movie.js';
 
 const ui = useUi();
@@ -159,6 +160,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
               <a v-if="movie.imdbId" class="imdb" :href="`https://www.imdb.com/title/tt${movie.imdbId}/`" target="_blank" rel="noopener">View on IMDb ↗</a>
             </div>
           </div>
+
+          <!-- keyed by film so switching films starts a fresh thread list -->
+          <CommentsSection :key="`comments-${movie.id}`" :movie="{ id: movie.id, title: movie.title }" />
 
           <section v-if="data.similar?.length" class="similar">
             <div class="filmstrip" aria-hidden="true" />

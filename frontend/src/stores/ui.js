@@ -83,6 +83,11 @@ export const useUi = defineStore('ui', {
         this.toast(e.message, 'error');
       }
     },
+    /** A guest tried to comment on (or like a comment on) a film: send them to sign up. */
+    askToComment(movie) {
+      this.closeMovie();
+      this.signInPrompt = { title: movie.title, intent: 'comment' };
+    },
     /** After sign-in: apply the like/save a guest tried before they had an account. */
     async applyPendingAction() {
       let pending;

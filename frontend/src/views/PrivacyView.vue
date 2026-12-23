@@ -28,6 +28,7 @@ const auth = useAuth();
         <li><b>From your Google account</b>, when you sign in: your name, email address, profile photo link, and an account identifier. We never see or store your Google password.</li>
         <li><b>Your taste profile</b>: your quiz answers (favourite genres, genres to avoid, favourite films, moods, eras, and viewing style).</li>
         <li><b>Your activity in the app</b>: films you like or dislike, mark as watched, or add to your watchlist, with the time of each change.</li>
+        <li><b>Your comments</b>: what you write under a film, with your name and profile photo, and which comments you like. <b>Comments are public</b>: anyone visiting MovieMatch, signed in or not, can read them along with your name and photo. Don't post personal information in them.</li>
         <li><b>A sign-in cookie</b> (<code>mm_session</code>) that keeps you signed in. It is strictly necessary for the app to work. We use no advertising, analytics or tracking cookies.</li>
         <li><b>Server logs</b>: like most websites, our hosting provider briefly records technical request data such as IP address, browser type and the page requested, to keep the service secure and working.</li>
       </ul>
@@ -37,6 +38,7 @@ const auth = useAuth();
         <li>To sign you in and keep your account secure.</li>
         <li>To recommend films and explain each pick. Your likes and dislikes refine your recommendations.</li>
         <li>To show your library (watchlist, liked and watched films).</li>
+        <li>To show your comments under each film, and to stop spam and abuse.</li>
       </ul>
       <p>We don't sell your data, show ads, or use your data for anything else. Your data is never used to train shared models; recommendations are computed from your own profile at the moment you ask.</p>
 
@@ -54,7 +56,8 @@ const auth = useAuth();
 
       <h2>Your choices</h2>
       <ul>
-        <li><b>Delete your account</b> at any time: <i>Profile → Delete account</i>. This immediately and permanently deletes your profile, quiz answers, likes, watchlist and your MovieMatch sign-in identity. We keep no backups of deleted accounts.</li>
+        <li><b>Delete your account</b> at any time: <i>Profile → Delete account</i>. This immediately and permanently deletes your profile, quiz answers, likes, watchlist, comments and comment likes, and your MovieMatch sign-in identity. We keep no backups of deleted accounts.</li>
+        <li><b>Edit or delete any of your comments</b> at any time from the comment itself. If others have replied, the comment is replaced with "This comment was deleted" so the replies still make sense.</li>
         <li><b>Sign out everywhere</b>: <i>Profile → Security → Sign out of all devices</i>.</li>
         <li><b>Retake the quiz</b> to change your taste profile, or remove individual likes and watchlist items from your library.</li>
         <li>To ask for a copy of your data or ask any privacy question, contact us via <a class="text-link" :href="CONTACT_URL" target="_blank" rel="noopener noreferrer">the project's GitHub page</a>. Please don't post personal details publicly there; ask us to reach you privately instead.</li>

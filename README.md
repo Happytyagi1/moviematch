@@ -62,6 +62,7 @@ Every 👍 or 👎 changes the next set of picks straight away, with no retraini
 | 🎞️ **Trailers** | Official trailers from TMDB, played in YouTube's privacy-enhanced (`youtube-nocookie.com`) player. |
 | 📺 **Where to watch** | Streaming, free, rent and buy options for each film in your country (JustWatch data via TMDB), with a country picker. |
 | 🔎 **Search & browse as a guest** | Guests can browse curated rows and search the catalogue. You only need to sign in to like or save films. |
+| 🗨️ **Comments** | A YouTube-style discussion under every film: Top/Newest sorting, replies, likes, editing and deleting your own comments. Guests can read; signing in lets you post. |
 | 📚 **Library** | Your watchlist, liked films and watched films in one place. |
 | 🔐 **Google sign-in** | One button. Includes "Remember me", "Sign out of all devices" and account deletion. |
 | 🎨 **Original design** | A printed film-festival look: ticket-stub match scores, generated screen-print posters, and a 3-2-1 film-leader countdown. |
@@ -271,6 +272,16 @@ All endpoints are under `/api` and return JSON. 🔒 = needs a session. 👤 = w
 | `GET` | `/movies/:id/trailer` 👤 | Just the trailer (YouTube key and name), or `null`. |
 | `GET` | `/movies/:id/providers?region=US` 👤 | Where to watch in a country, plus the list of countries with data. |
 
+### Comments
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/movies/:id/comments?sort=top\|new&cursor=&limit=` 👤 | One page of top-level comments (cursor-paged). `total` is included on the first page. |
+| `GET` | `/comments/:id/replies?cursor=` 👤 | Replies to a comment, oldest first. |
+| `POST` | `/movies/:id/comments` 🔒 | Post `{ text, parentId? }`. Max 1,000 characters, rate-limited per user. A reply to a reply joins the same thread. |
+| `PATCH` | `/comments/:id` 🔒 | Edit your own comment `{ text }`. |
+| `DELETE` | `/comments/:id` 🔒 | Delete your own comment. If it has replies, it stays as a "deleted" placeholder. |
+| `PUT` | `/comments/:id/like` 🔒 | `{ liked: true\|false }`. Idempotent. |
+
 ### Library
 | Method | Path | Description |
 |---|---|---|
@@ -284,7 +295,7 @@ All endpoints are under `/api` and return JSON. 🔒 = needs a session. 👤 = w
 
 ## 🗄 Data model
 
-MongoDB has three collections:
+MongoDB has five collections:
 
 ```text
 users            name, email (unique), firebaseUid (unique), providers[], avatarUrl,
@@ -294,6 +305,9 @@ interactions     user → users._id, movieId, reaction (like | dislike | null),
                  inWatchlist, watched, timestamps             (unique on user + movieId)
 moviemetas       _id = MovieLens id, posterPath, backdropPath, overview, runtime,
                  trailerKey, trailerName, trailerCheckedAt     (TMDB cache)
+comments         movieId, user → users._id, parent (null = top level), authorName,
+                 authorAvatar, text, likes, replyCount, edited, deleted, timestamps
+commentlikes     comment → comments._id, user → users._id    (unique on comment + user)
 ```
 
 The movie catalogue itself is not stored in the database. It lives in the model artifact and is held in memory.
