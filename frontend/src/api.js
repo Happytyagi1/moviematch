@@ -59,6 +59,16 @@ export const Auth = {
   deleteAccount: () => api('/auth/me', { method: 'DELETE' }),
 };
 
+/** Film comments (YouTube-style). Reading is public; writing needs a signed-in user. */
+export const Comments = {
+  list: (movieId, { sort, cursor, limit } = {}, signal) => api(`/movies/${movieId}/comments${qs({ sort, cursor, limit })}`, { signal }),
+  replies: (commentId, { cursor, limit } = {}, signal) => api(`/comments/${commentId}/replies${qs({ cursor, limit })}`, { signal }),
+  create: (movieId, text, parentId) => api(`/movies/${movieId}/comments`, { method: 'POST', body: { text, ...(parentId ? { parentId } : {}) } }),
+  edit: (commentId, text) => api(`/comments/${commentId}`, { method: 'PATCH', body: { text } }),
+  remove: (commentId) => api(`/comments/${commentId}`, { method: 'DELETE' }),
+  like: (commentId, liked) => api(`/comments/${commentId}/like`, { method: 'PUT', body: { liked } }),
+};
+
 export const Movies = {
   options: () => api('/onboarding/options'),
   previews: () => api('/onboarding/previews'),

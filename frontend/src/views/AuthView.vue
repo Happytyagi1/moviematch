@@ -26,6 +26,7 @@ const INTENT_TEXT = {
   like: (t) => `Create a free account to like “${t}”, and we’ll find more films like it. We’ll save it as soon as you’re in.`,
   dislike: (t) => `Create a free account so we can show you fewer films like “${t}”. We’ll save it as soon as you’re in.`,
   watched: (t) => `Create a free account to keep track of what you’ve watched, starting with “${t}”.`,
+  comment: (t) => `Create a free account to join the conversation about “${t}”.`,
 };
 const filmNotice = () => {
   const film = typeof route.query.film === 'string' ? route.query.film.slice(0, 120) : '';

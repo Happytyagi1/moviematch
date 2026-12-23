@@ -8,6 +8,8 @@ vi.mock('../src/api.js', async (orig) => {
   return {
     ...real,
     Auth: { ...real.Auth, config: vi.fn(), session: vi.fn(), me: vi.fn(), logout: vi.fn(), logoutAll: vi.fn(), deleteAccount: vi.fn() },
+    // The film window includes the comments section; keep it quiet and offline here (tested in comments.test.js).
+    Comments: { list: vi.fn(async () => ({ comments: [], nextCursor: null, total: 0 })), replies: vi.fn(), create: vi.fn(), edit: vi.fn(), remove: vi.fn(), like: vi.fn() },
     Movies: {
       options: vi.fn(), seeds: vi.fn(), savePreferences: vi.fn(), home: vi.fn(), recommendations: vi.fn(),
       search: vi.fn(), details: vi.fn(), trailer: vi.fn(), providers: vi.fn(), browse: vi.fn(), interact: vi.fn(), library: vi.fn(), libraryState: vi.fn(), favorites: vi.fn(), model: vi.fn(),

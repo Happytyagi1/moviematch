@@ -18,6 +18,7 @@ import { config } from '../config.js';
 import { User } from '../models/User.js';
 import { Interaction } from '../models/Interaction.js';
 import { HttpError, requireAuth, validate } from '../middleware/index.js';
+import { deleteUserComments } from '../services/comments.js';
 
 const sessionSchema = z.object({
   idToken: z.string().min(20).max(4096),
@@ -128,6 +129,8 @@ export function authRoutes() {
         throw new HttpError(502, 'Could not complete account deletion — please try again');
       }
     }
+    // Comments first (they need the user's id), then the profile and history.
+    await deleteUserComments(req.userId);
     await Promise.all([User.deleteOne({ _id: req.userId }), Interaction.deleteMany({ user: req.userId })]);
     clearSession(res);
     res.status(204).end();
